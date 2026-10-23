@@ -1,0 +1,106 @@
+```markdown
+# Bibliothèque commune des scripts CTF Lab
+
+## Utilisation
+
+Tous les scripts du dossier `scripts/` sourcent cette bibliothèque :
+
+```bash
+source "$SCRIPT_DIR/lib/common.sh"
+```
+
+## Variables d'environnement disponibles
+
+Toutes les variables sont définies dans `backend/.env` et chargées automatiquement :
+
+| Variable | Défaut | Description |
+|----------|--------|-------------|
+| `CTF_SERVER_IP` | 192.168.1.100 | IP du serveur |
+| `CTF_NET_INTERFACE` | wlan0 | Interface Wi-Fi |
+| `CTF_MAX_BINOMES` | 15 | Nombre de binômes |
+| `CTF_BACKEND_PORT` | 3000 | Port backend |
+| `CTF_TTYD_BASE_PORT` | 7680 | Port de base ttyd |
+| `CTF_NODE_MEM` | 200 | RAM max Node.js (MB) |
+| `CTF_DATA_DIR` | backend/data | Dossier données |
+| `CTF_DB_FILE` | backend/data/ctf.db | Fichier SQLite |
+| `CTF_LOG_DIR` | backend/logs | Dossier logs |
+| `CTF_PID_DIR` | backend/run | Dossier PID |
+
+## Fonctions disponibles
+
+### Logging
+- `log_info "message"` - Info (vert)
+- `log_warn "message"` - Warning (jaune)
+- `log_error "message"` - Erreur (rouge)
+- `log_debug "message"` - Debug (cyan)
+- `log_success "message"` - Succès (✓ vert)
+- `log_fail "message"` - Échec (✗ rouge)
+- `log_step "message"` - Étape (▶ bleu)
+
+### Vérifications
+- `require_root` - Exige root
+- `require_command <cmd>` - Exige une commande
+- `require_docker` - Exige Docker actif
+- `require_node` - Exige Node.js 18+
+
+### Docker
+- `container_exists <name>` - Teste existence conteneur
+- `container_running <name>` - Teste si conteneur tourne
+- `network_exists <name>` - Teste existence réseau
+
+### Utilitaires
+- `format_binome_id <num>` - Format 01, 02, ...
+- `wait_for_service <url> [max_attempts]` - Attend un service
+- `confirm "message"` - Demande confirmation
+- `print_banner "titre"` - Affiche une bannière
+
+## Exemple d'utilisation
+
+```bash
+#!/bin/bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/lib/common.sh"
+
+require_root
+require_docker
+
+print_banner "Mon script"
+log_info "Démarrage..."
+
+if container_exists "mon-conteneur"; then
+    log_success "Conteneur trouvé"
+else
+    log_fail "Conteneur absent"
+    exit 1
+fi
+```
+```
+
+---
+
+## ✅ Récapitulatif
+
+| Fichier | Rôle | État |
+|---------|------|------|
+| `lib/common.sh` | Bibliothèque partagée | ✅ Refait |
+| `deploy.sh` | Déploiement complet | ✅ Refait (Redis + OSINT) |
+| `stop.sh` | Arrêt propre | ✅ Refait |
+| `status.sh` | Diagnostic complet | ✅ Refait (affiche état services internes) |
+| `ban.sh` / `unban.sh` | Bannissement MAC | ✅ Refaits |
+| `clients.sh` | Liste clients | ✅ Refait |
+| `backup-db.sh` | Sauvegarde BDD + Redis | ✅ Refait (utilise SQLite .backup) |
+| `restore-db.sh` | Restauration BDD | ✅ Refait |
+| `reset-binome.sh` | Reset unitaire | ✅ Refait (gère OSINT proofs + cache Redis) |
+| `reset-all.sh` | Reset complet | ✅ Refait (flush Redis) |
+| `cleanup-logs.sh` | Nettoyage logs | ✅ Refait |
+| `monitor-resources.sh` | Monitoring temps réel | ✅ Refait (inclut Redis) |
+| `generate-flags.sh` | Génération flags | ✅ Refait |
+| `show-flags.sh` | Affichage flags | ✅ Refait |
+| `test-isolation.sh` | Test étanchéité | ✅ Refait |
+| `test-internet.sh` | Test isolation Internet | ✅ Refait (ajout test DNS) |
+| `test-performance.sh` | Test de charge | ✅ Refait (utilise les vraies routes v3.1) |
+| `lib/README.md` | Documentation lib | ✅ Nouveau |
+
+**Prochaine étape logique** : Voulez-vous que je passe au **Module 5 : Challenges & Workspace Candidat** (service `challengeService.js` complet avec la logique OSINT, `canMyTeamStart`, etc.) ou préférez-vous d'abord tester cette infrastructure ?
